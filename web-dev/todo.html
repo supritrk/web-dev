@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tasks</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{min-height:100vh;background:#f5f3ef;font-family:'Bricolage Grotesque',sans-serif;padding:0 16px}
+  .app{max-width:560px;margin:0 auto;padding:48px 0}
+  .header{margin-bottom:40px}
+  .date-label{font-size:12px;font-weight:500;color:#999;text-transform:uppercase;letter-spacing:2px;margin-bottom:8px}
+  h1{font-size:36px;font-weight:700;color:#1a1a1a;line-height:1}
+  .stats{display:flex;gap:20px;margin-top:16px}
+  .stat{display:flex;align-items:center;gap:6px;font-size:13px;color:#888}
+  .stat-dot{width:8px;height:8px;border-radius:50%}
+  .progress-bar{height:4px;background:#e5e3df;border-radius:4px;margin-top:16px;overflow:hidden}
+  .progress-fill{height:100%;background:linear-gradient(90deg,#6c63ff,#a78bfa);border-radius:4px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+  /* INPUT */
+  .input-row{display:flex;gap:10px;margin-bottom:32px}
+  .task-input{flex:1;background:#fff;border:1.5px solid #e5e3df;border-radius:14px;padding:14px 18px;font-family:'Bricolage Grotesque',sans-serif;font-size:15px;color:#1a1a1a;outline:none;transition:border .2s}
+  .task-input::placeholder{color:#bbb}
+  .task-input:focus{border-color:#6c63ff}
+  .priority-sel{background:#fff;border:1.5px solid #e5e3df;border-radius:14px;padding:14px 12px;font-family:'Bricolage Grotesque',sans-serif;font-size:13px;color:#666;outline:none;cursor:pointer;appearance:none;min-width:90px}
+  .add-btn{background:#1a1a1a;color:#fff;border:none;border-radius:14px;padding:14px 22px;font-family:'Bricolage Grotesque',sans-serif;font-size:22px;cursor:pointer;transition:background .2s;line-height:1}
+  .add-btn:hover{background:#6c63ff}
+  /* FILTERS */
+  .filter-row{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap}
+  .filter-chip{padding:7px 16px;border-radius:20px;border:1.5px solid #e5e3df;background:#fff;font-family:'Bricolage Grotesque',sans-serif;font-size:13px;cursor:pointer;transition:all .15s;color:#888}
+  .filter-chip.active{background:#1a1a1a;border-color:#1a1a1a;color:#fff}
+  /* TASKS */
+  .tasks-list{display:flex;flex-direction:column;gap:10px}
+  .task-item{background:#fff;border-radius:16px;padding:16px 20px;display:flex;align-items:center;gap:14px;border:1.5px solid #e5e3df;transition:all .2s;animation:slideIn .25s ease}
+  @keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+  .task-item:hover{border-color:#ccc;box-shadow:0 4px 16px rgba(0,0,0,0.06)}
+  .task-item.done{opacity:0.55}
+  .check-btn{width:24px;height:24px;border-radius:50%;border:2px solid #ddd;cursor:pointer;background:transparent;flex-shrink:0;transition:all .2s;display:flex;align-items:center;justify-content:center}
+  .check-btn.checked{background:#6c63ff;border-color:#6c63ff;color:#fff}
+  .check-btn.checked::after{content:'✓';font-size:13px;font-weight:700}
+  .task-body{flex:1}
+  .task-text{font-size:15px;font-weight:500;color:#1a1a1a;transition:all .2s}
+  .task-item.done .task-text{text-decoration:line-through;color:#aaa}
+  .task-meta{display:flex;align-items:center;gap:8px;margin-top:4px}
+  .priority-tag{font-size:10px;font-weight:700;letter-spacing:1px;padding:2px 8px;border-radius:6px;text-transform:uppercase}
+  .p-high{background:#fde8e8;color:#c0392b}
+  .p-medium{background:#fef3e0;color:#d4820a}
+  .p-low{background:#e8f5e9;color:#2e7d32}
+  .task-time{font-size:11px;color:#bbb}
+  .task-actions{display:flex;gap:6px}
+  .action-btn{background:none;border:1px solid #e5e3df;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:13px;transition:all .15s;display:flex;align-items:center;justify-content:center}
+  .action-btn:hover{background:#f5f3ef}
+  .del-btn:hover{background:#fde8e8;border-color:#f9b0ab;color:#c0392b}
+  /* EMPTY */
+  .empty{text-align:center;padding:60px 0;color:#bbb}
+  .empty-icon{font-size:48px;margin-bottom:12px}
+  .empty-text{font-size:15px}
+  /* SECTION LABEL */
+  .section-label{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#bbb;margin:24px 0 12px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="date-label" id="dateLabel"></div>
+    <h1>My Tasks</h1>
+    <div class="stats">
+      <div class="stat"><div class="stat-dot" style="background:#6c63ff"></div><span id="pendingCount">0 pending</span></div>
+      <div class="stat"><div class="stat-dot" style="background:#6ee7b7"></div><span id="doneCount">0 done</span></div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+
+  <div class="input-row">
+    <input class="task-input" id="taskInput" placeholder="Add a new task..." maxlength="100" />
+    <select class="priority-sel" id="prioritySel">
+      <option value="medium">Medium</option>
+      <option value="high">High</option>
+      <option value="low">Low</option>
+    </select>
+    <button class="add-btn" onclick="addTask()" title="Add Task">+</button>
+  </div>
+
+  <div class="filter-row">
+    <button class="filter-chip active" onclick="setFilter('all',this)">All</button>
+    <button class="filter-chip" onclick="setFilter('pending',this)">Pending</button>
+    <button class="filter-chip" onclick="setFilter('done',this)">Done</button>
+    <button class="filter-chip" onclick="setFilter('high',this)">🔴 High</button>
+    <button class="filter-chip" onclick="setFilter('medium',this)">🟡 Medium</button>
+    <button class="filter-chip" onclick="setFilter('low',this)">🟢 Low</button>
+  </div>
+
+  <div id="tasksList"></div>
+</div>
+
+<script>
+  let tasks = JSON.parse(localStorage.getItem('nova_tasks')||'[]');
+  let filter = 'all';
+
+  const now = new Date();
+  document.getElementById('dateLabel').textContent = now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+
+  function save() { localStorage.setItem('nova_tasks', JSON.stringify(tasks)); }
+
+  function addTask() {
+    const input = document.getElementById('taskInput');
+    const text = input.value.trim();
+    if(!text) return;
+    tasks.unshift({id:Date.now(), text, priority:document.getElementById('prioritySel').value, done:false, time:new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})});
+    input.value = '';
+    save(); render();
+  }
+
+  function toggleDone(id) {
+    const t = tasks.find(x=>x.id===id);
+    if(t) t.done = !t.done;
+    save(); render();
+  }
+
+  function deleteTask(id) {
+    const el = document.getElementById('task-'+id);
+    if(el){el.style.opacity='0';el.style.transform='scale(0.95)';setTimeout(()=>{tasks=tasks.filter(x=>x.id!==id);save();render();},180);}
+  }
+
+  function setFilter(f, btn) {
+    filter = f;
+    document.querySelectorAll('.filter-chip').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  }
+
+  function render() {
+    const done = tasks.filter(t=>t.done).length;
+    const total = tasks.length;
+    document.getElementById('pendingCount').textContent = (total-done)+' pending';
+    document.getElementById('doneCount').textContent = done+' done';
+    document.getElementById('progressFill').style.width = total ? Math.round(done/total*100)+'%' : '0%';
+
+    let filtered = tasks;
+    if(filter==='pending') filtered=tasks.filter(t=>!t.done);
+    else if(filter==='done') filtered=tasks.filter(t=>t.done);
+    else if(['high','medium','low'].includes(filter)) filtered=tasks.filter(t=>t.priority===filter);
+
+    const list = document.getElementById('tasksList');
+    if(filtered.length===0){
+      list.innerHTML=`<div class="empty"><div class="empty-icon">${filter==='done'?'🎉':'📋'}</div><div class="empty-text">${filter==='done'?'No completed tasks yet':'No tasks here!'}</div></div>`;
+      return;
+    }
+    const pending = filtered.filter(t=>!t.done);
+    const doneList = filtered.filter(t=>t.done);
+    let html = '';
+    if(pending.length) html += (filter==='all'?'<div class="section-label">Active</div>':'')+pending.map(taskHTML).join('');
+    if(doneList.length) html += '<div class="section-label">Completed</div>'+doneList.map(taskHTML).join('');
+    list.innerHTML = html;
+  }
+
+  function taskHTML(t) {
+    return `<div class="task-item ${t.done?'done':''}" id="task-${t.id}" style="transition:opacity .18s,transform .18s">
+      <button class="check-btn ${t.done?'checked':''}" onclick="toggleDone(${t.id})"></button>
+      <div class="task-body">
+        <div class="task-text">${escHtml(t.text)}</div>
+        <div class="task-meta">
+          <span class="priority-tag p-${t.priority}">${t.priority}</span>
+          <span class="task-time">${t.time}</span>
+        </div>
+      </div>
+      <div class="task-actions">
+        <button class="action-btn del-btn" onclick="deleteTask(${t.id})" title="Delete">🗑</button>
+      </div>
+    </div>`;
+  }
+
+  function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  document.getElementById('taskInput').addEventListener('keydown', e=>{ if(e.key==='Enter') addTask(); });
+  render();
+</script>
+</body>
+</html>

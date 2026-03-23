@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: #0f0f0f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+  }
+  .calc-wrapper {
+    width: 340px;
+  }
+  .calc-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: #555;
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .calculator {
+    background: #1a1a1a;
+    border-radius: 24px;
+    padding: 24px;
+    border: 1px solid #2a2a2a;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+  }
+  .display {
+    background: #0f0f0f;
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    border: 1px solid #222;
+    overflow: hidden;
+  }
+  .expression {
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 6px;
+    min-height: 18px;
+    word-break: break-all;
+    text-align: right;
+  }
+  .current {
+    font-size: 42px;
+    font-weight: 700;
+    color: #f0f0f0;
+    line-height: 1;
+    word-break: break-all;
+    text-align: right;
+    transition: font-size 0.1s;
+  }
+  .current.small { font-size: 28px; }
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  button {
+    height: 64px;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Space Mono', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.08s, background 0.1s;
+    outline: none;
+  }
+  button:active { transform: scale(0.93); }
+  .btn-num {
+    background: #252525;
+    color: #e0e0e0;
+    border: 1px solid #2e2e2e;
+  }
+  .btn-num:hover { background: #2e2e2e; }
+  .btn-op {
+    background: #2a1f3d;
+    color: #a78bfa;
+    border: 1px solid #3d2d5c;
+  }
+  .btn-op:hover { background: #3d2d5c; }
+  .btn-action {
+    background: #1e2a20;
+    color: #6ee7b7;
+    border: 1px solid #2d3f30;
+    font-size: 13px;
+  }
+  .btn-action:hover { background: #2d3f30; }
+  .btn-equals {
+    background: #a78bfa;
+    color: #0f0f0f;
+    border: none;
+    font-size: 20px;
+  }
+  .btn-equals:hover { background: #c4b5fd; }
+  .btn-zero { grid-column: span 2; }
+  .btn-del {
+    background: #2a1a1a;
+    color: #f87171;
+    border: 1px solid #3f2020;
+    font-size: 14px;
+  }
+  .btn-del:hover { background: #3f2020; }
+</style>
+</head>
+<body>
+<div class="calc-wrapper">
+  <div class="calc-title">Calculator</div>
+  <div class="calculator">
+    <div class="display">
+      <div class="expression" id="expression"></div>
+      <div class="current" id="current">0</div>
+    </div>
+    <div class="buttons">
+      <button class="btn-action" onclick="clearAll()">AC</button>
+      <button class="btn-action" onclick="toggleSign()">+/-</button>
+      <button class="btn-action" onclick="percent()">%</button>
+      <button class="btn-op" onclick="setOp('/')">÷</button>
+
+      <button class="btn-num" onclick="num('7')">7</button>
+      <button class="btn-num" onclick="num('8')">8</button>
+      <button class="btn-num" onclick="num('9')">9</button>
+      <button class="btn-op" onclick="setOp('*')">×</button>
+
+      <button class="btn-num" onclick="num('4')">4</button>
+      <button class="btn-num" onclick="num('5')">5</button>
+      <button class="btn-num" onclick="num('6')">6</button>
+      <button class="btn-op" onclick="setOp('-')">−</button>
+
+      <button class="btn-num" onclick="num('1')">1</button>
+      <button class="btn-num" onclick="num('2')">2</button>
+      <button class="btn-num" onclick="num('3')">3</button>
+      <button class="btn-op" onclick="setOp('+')">+</button>
+
+      <button class="btn-num btn-zero" onclick="num('0')">0</button>
+      <button class="btn-num" onclick="dot()">.</button>
+      <button class="btn-equals" onclick="calculate()">=</button>
+    </div>
+  </div>
+</div>
+<script>
+  let current = '0', expression = '', operator = null, prevValue = null, justCalc = false;
+
+  function updateDisplay() {
+    const el = document.getElementById('current');
+    el.textContent = current;
+    el.className = 'current' + (current.length > 9 ? ' small' : '');
+    document.getElementById('expression').textContent = expression;
+  }
+
+  function num(n) {
+    if (justCalc) { current = n; expression = ''; justCalc = false; }
+    else if (current === '0' || current === 'Error') current = n;
+    else if (current.length < 12) current += n;
+    updateDisplay();
+  }
+
+  function dot() {
+    if (justCalc) { current = '0.'; justCalc = false; }
+    else if (!current.includes('.')) current += '.';
+    updateDisplay();
+  }
+
+  function setOp(op) {
+    if (current === 'Error') return;
+    justCalc = false;
+    if (operator && prevValue !== null) calculate(true);
+    prevValue = parseFloat(current);
+    operator = op;
+    const symbols = {'/':'÷','*':'×','-':'−','+':'+'};
+    expression = current + ' ' + symbols[op];
+    current = '0';
+    updateDisplay();
+  }
+
+  function calculate(chained = false) {
+    if (!operator || prevValue === null) return;
+    const cur = parseFloat(current);
+    let result;
+    if (operator === '+') result = prevValue + cur;
+    else if (operator === '-') result = prevValue - cur;
+    else if (operator === '*') result = prevValue * cur;
+    else if (operator === '/') result = cur === 0 ? null : prevValue / cur;
+    if (!chained) {
+      const symbols = {'/':'÷','*':'×','-':'−','+':'+'};
+      expression = prevValue + ' ' + symbols[operator] + ' ' + cur + ' =';
+    }
+    current = result === null ? 'Error' : (parseFloat(result.toFixed(10)).toString());
+    if (!chained) { operator = null; prevValue = null; justCalc = true; }
+    else prevValue = parseFloat(current);
+    updateDisplay();
+  }
+
+  function clearAll() {
+    current = '0'; expression = ''; operator = null; prevValue = null; justCalc = false;
+    updateDisplay();
+  }
+
+  function toggleSign() {
+    if (current !== '0' && current !== 'Error') current = (parseFloat(current) * -1).toString();
+    updateDisplay();
+  }
+
+  function percent() {
+    if (current !== 'Error') current = (parseFloat(current) / 100).toString();
+    updateDisplay();
+  }
+
+  document.addEventListener('keydown', e => {
+    if ('0123456789'.includes(e.key)) num(e.key);
+    else if (e.key === '.') dot();
+    else if (e.key === '+') setOp('+');
+    else if (e.key === '-') setOp('-');
+    else if (e.key === '*') setOp('*');
+    else if (e.key === '/') { e.preventDefault(); setOp('/'); }
+    else if (e.key === 'Enter' || e.key === '=') calculate();
+    else if (e.key === 'Escape') clearAll();
+    else if (e.key === 'Backspace') {
+      if (current.length > 1) current = current.slice(0, -1);
+      else current = '0';
+      updateDisplay();
+    }
+  });
+</script>
+</body>
+</html>

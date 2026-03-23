@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connect 4</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{min-height:100vh;background:#1a1028;font-family:'Outfit',sans-serif;display:flex;align-items:center;justify-content:center;padding:20px}
+  .game-container{display:flex;flex-direction:column;align-items:center;gap:24px}
+  h1{font-size:32px;font-weight:800;color:#fff;letter-spacing:1px;text-align:center}
+  h1 span{color:#f7c948}
+  /* SCOREBOARD */
+  .scoreboard{display:flex;gap:16px;align-items:center}
+  .score-card{background:rgba(255,255,255,0.06);border-radius:14px;padding:14px 24px;text-align:center;border:2px solid transparent;transition:all .2s;min-width:100px}
+  .score-card.active{border-color:currentColor}
+  .score-card.p1.active{border-color:#f65e5e}
+  .score-card.p2.active{border-color:#f7c948}
+  .score-name{font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+  .score-card.p1 .score-name{color:#f65e5e}
+  .score-card.p2 .score-name{color:#f7c948}
+  .score-num{font-size:28px;font-weight:800;color:#fff}
+  .vs-text{font-size:14px;font-weight:700;color:rgba(255,255,255,0.3)}
+  /* STATUS */
+  .status{height:44px;display:flex;align-items:center;justify-content:center;gap:10px}
+  .status-text{font-size:16px;font-weight:600;color:#fff}
+  .turn-disc{width:22px;height:22px;border-radius:50%;box-shadow:0 0 12px currentColor;flex-shrink:0}
+  /* BOARD */
+  .board-wrapper{background:#2a1f50;border-radius:20px;padding:14px;box-shadow:0 20px 60px rgba(0,0,0,0.5)}
+  .board{display:grid;grid-template-columns:repeat(7,60px);grid-template-rows:repeat(6,60px);gap:8px}
+  .cell{width:60px;height:60px;border-radius:50%;background:#1a1028;cursor:pointer;transition:background .15s;position:relative;overflow:hidden}
+  .cell::after{content:'';position:absolute;inset:6px;border-radius:50%;background:rgba(255,255,255,0.03)}
+  .cell:hover.empty{background:#251840}
+  .cell.p1{background:#f65e5e;box-shadow:inset 0 -4px 0 rgba(0,0,0,0.25),0 0 16px rgba(246,94,94,0.4)}
+  .cell.p2{background:#f7c948;box-shadow:inset 0 -4px 0 rgba(0,0,0,0.2),0 0 16px rgba(247,201,72,0.4)}
+  .cell.win{animation:winPulse .6s infinite alternate}
+  @keyframes winPulse{from{box-shadow:inset 0 -4px 0 rgba(0,0,0,0.25),0 0 16px currentColor}to{box-shadow:inset 0 -4px 0 rgba(0,0,0,0.25),0 0 36px currentColor,0 0 60px currentColor}}
+  .cell.p1.win{box-shadow:inset 0 -4px 0 rgba(0,0,0,0.25),0 0 36px #f65e5e}
+  .cell.p2.win{box-shadow:inset 0 -4px 0 rgba(0,0,0,0.25),0 0 36px #f7c948}
+  /* DROP ANIMATION */
+  @keyframes dropIn{from{transform:translateY(-300px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .cell.drop{animation:dropIn .35s cubic-bezier(.25,.46,.45,.94)}
+  /* COLUMN HOVER */
+  .col-hover{display:flex;gap:8px;padding:0 14px;margin-bottom:4px}
+  .col-arrow{width:60px;height:20px;display:flex;align-items:center;justify-content:center;color:transparent;font-size:14px;transition:color .15s}
+  .col-arrow.show-p1{color:#f65e5e}
+  .col-arrow.show-p2{color:#f7c948}
+  /* BUTTONS */
+  .btn-row{display:flex;gap:12px}
+  .game-btn{background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:11px 24px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s}
+  .game-btn:hover{background:rgba(255,255,255,0.14)}
+  .game-btn.primary{background:#f65e5e;border-color:#f65e5e;color:#fff}
+  .game-btn.primary:hover{background:#ff7070}
+  /* AI TOGGLE */
+  .mode-badge{background:rgba(247,201,72,0.15);color:#f7c948;border:1px solid rgba(247,201,72,0.3);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:700;letter-spacing:1px;cursor:pointer;transition:all .2s}
+  .mode-badge:hover{background:rgba(247,201,72,0.25)}
+  .mode-badge.ai-on{background:rgba(247,201,72,0.25);border-color:#f7c948}
+</style>
+</head>
+<body>
+<div class="game-container">
+  <h1>Connect <span>4</span></h1>
+
+  <div style="display:flex;gap:12px;align-items:center">
+    <div class="scoreboard">
+      <div class="score-card p1 active" id="sc1">
+        <div class="score-name">🔴 Player 1</div>
+        <div class="score-num" id="score1">0</div>
+      </div>
+      <div class="vs-text">VS</div>
+      <div class="score-card p2" id="sc2">
+        <div class="score-name" id="p2name">🟡 Player 2</div>
+        <div class="score-num" id="score2">0</div>
+      </div>
+    </div>
+    <button class="mode-badge" id="modeBtn" onclick="toggleAI()">VS AI</button>
+  </div>
+
+  <div class="status" id="status">
+    <div class="turn-disc" id="turnDisc" style="background:#f65e5e;color:#f65e5e"></div>
+    <div class="status-text" id="statusText">Player 1's turn</div>
+  </div>
+
+  <div class="col-hover" id="colHover">
+    ${Array(7).fill(0).map((_,i)=>`<div class="col-arrow" id="arrow${i}" data-col="${i}">▼</div>`).join('')}
+  </div>
+
+  <div class="board-wrapper">
+    <div class="board" id="board"></div>
+  </div>
+
+  <div class="btn-row">
+    <button class="game-btn primary" onclick="resetGame()">New Game</button>
+    <button class="game-btn" onclick="resetScores()">Reset Scores</button>
+  </div>
+</div>
+
+<script>
+  const ROWS=6, COLS=7;
+  let board, currentPlayer, gameOver, scores={1:0,2:0}, vsAI=false, aiThinking=false;
+
+  function init() {
+    board = Array.from({length:ROWS},()=>Array(COLS).fill(0));
+    currentPlayer=1; gameOver=false; aiThinking=false;
+    renderBoard(); updateStatus();
+  }
+
+  function toggleAI() {
+    vsAI=!vsAI;
+    const btn=document.getElementById('modeBtn');
+    btn.classList.toggle('ai-on',vsAI);
+    btn.textContent=vsAI?'VS AI ✓':'VS AI';
+    document.getElementById('p2name').textContent=vsAI?'🤖 AI':'🟡 Player 2';
+    resetGame();
+  }
+
+  function renderBoard() {
+    const b=document.getElementById('board');
+    b.innerHTML='';
+    for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+      const cell=document.createElement('div');
+      cell.className='cell'+(board[r][c]?` p${board[r][c]} empty`:' empty');
+      cell.dataset.col=c;
+      cell.addEventListener('click',()=>handleClick(c));
+      cell.addEventListener('mouseenter',()=>showArrow(c));
+      cell.addEventListener('mouseleave',()=>hideArrow(c));
+      b.appendChild(cell);
+    }
+  }
+
+  function showArrow(c){if(!gameOver&&!aiThinking){const a=document.getElementById('arrow'+c);if(a){a.classList.remove('show-p1','show-p2');a.classList.add('show-p'+(currentPlayer));}}}
+  function hideArrow(c){const a=document.getElementById('arrow'+c);if(a){a.classList.remove('show-p1','show-p2');}}
+
+  function handleClick(col) {
+    if(gameOver||aiThinking) return;
+    if(vsAI && currentPlayer===2) return;
+    dropPiece(col);
+  }
+
+  function dropPiece(col) {
+    const row = getAvailRow(col);
+    if(row===-1) return;
+    board[row][col]=currentPlayer;
+    animateDrop(row,col);
+    const win=checkWin(row,col);
+    if(win){endGame(win,currentPlayer); return;}
+    if(isDraw()){endGame(null,0); return;}
+    currentPlayer=currentPlayer===1?2:1;
+    updateStatus();
+    if(vsAI && currentPlayer===2 && !gameOver) setTimeout(aiMove,500);
+  }
+
+  function getAvailRow(col){ for(let r=ROWS-1;r>=0;r--) if(!board[r][col]) return r; return -1; }
+
+  function animateDrop(r,c) {
+    const cells=document.getElementById('board').children;
+    const idx=r*COLS+c;
+    cells[idx].className=`cell p${currentPlayer} drop`;
+    cells[idx].dataset.col=c;
+    cells[idx].addEventListener('click',()=>handleClick(c));
+    cells[idx].addEventListener('mouseenter',()=>showArrow(c));
+    cells[idx].addEventListener('mouseleave',()=>hideArrow(c));
+  }
+
+  function checkWin(row,col) {
+    const p=board[row][col];
+    const dirs=[[0,1],[1,0],[1,1],[1,-1]];
+    for(const [dr,dc] of dirs){
+      let cells=[[row,col]];
+      for(let d=1;d<4;d++){const nr=row+dr*d,nc=col+dc*d;if(nr>=0&&nr<ROWS&&nc>=0&&nc<COLS&&board[nr][nc]===p)cells.push([nr,nc]);else break;}
+      for(let d=1;d<4;d++){const nr=row-dr*d,nc=col-dc*d;if(nr>=0&&nr<ROWS&&nc>=0&&nc<COLS&&board[nr][nc]===p)cells.push([nr,nc]);else break;}
+      if(cells.length>=4) return cells.slice(0,4);
+    }
+    return null;
+  }
+
+  function isDraw(){ return board[0].every(c=>c!==0); }
+
+  function endGame(winCells, player) {
+    gameOver=true;
+    if(player>0){
+      scores[player]++;
+      document.getElementById('score'+player).textContent=scores[player];
+      if(winCells) highlightWin(winCells);
+      document.getElementById('statusText').textContent=vsAI&&player===2?'AI wins! 🤖':'Player '+player+' wins! 🎉';
+    } else {
+      document.getElementById('statusText').textContent="It's a draw!";
+    }
+    document.getElementById('turnDisc').style.display='none';
+  }
+
+  function highlightWin(cells) {
+    const boardEl=document.getElementById('board').children;
+    cells.forEach(([r,c])=>{const el=boardEl[r*COLS+c];el.classList.add('win');});
+  }
+
+  function updateStatus() {
+    const disc=document.getElementById('turnDisc');
+    const txt=document.getElementById('statusText');
+    const colors={1:'#f65e5e',2:'#f7c948'};
+    disc.style.background=disc.style.color=colors[currentPlayer];
+    disc.style.display='';
+    txt.textContent=vsAI&&currentPlayer===2?'AI thinking…':`Player ${currentPlayer}'s turn`;
+    document.getElementById('sc1').classList.toggle('active',currentPlayer===1);
+    document.getElementById('sc2').classList.toggle('active',currentPlayer===2);
+  }
+
+  /* AI: minimax with alpha-beta (depth 5) */
+  function aiMove() {
+    aiThinking=true; updateStatus();
+    const col=bestMove();
+    aiThinking=false;
+    dropPiece(col);
+  }
+
+  function bestMove() {
+    let best=-Infinity,bestCol=getValidCols()[0];
+    for(const c of getValidCols()){
+      const r=getAvailRow(c);board[r][c]=2;
+      const score=minimax(4,false,-Infinity,Infinity);
+      board[r][c]=0;
+      if(score>best){best=score;bestCol=c;}
+    }
+    return bestCol;
+  }
+
+  function getValidCols(){ return Array.from({length:COLS},(_,i)=>i).filter(c=>getAvailRow(c)!==-1); }
+
+  function minimax(depth,isMax,alpha,beta) {
+    for(const c of getValidCols()){const r=getAvailRow(c);if(r!==-1&&board[r][c]===0){board[r][c]=isMax?2:1;if(checkWin(r,c)){board[r][c]=0;return isMax?1000+depth:-1000-depth;}board[r][c]=0;}}
+    if(depth===0||getValidCols().length===0) return scoreBoard();
+    if(isMax){let v=-Infinity;for(const c of getValidCols()){const r=getAvailRow(c);board[r][c]=2;v=Math.max(v,minimax(depth-1,false,alpha,beta));board[r][c]=0;alpha=Math.max(alpha,v);if(alpha>=beta)break;}return v;}
+    else{let v=Infinity;for(const c of getValidCols()){const r=getAvailRow(c);board[r][c]=1;v=Math.min(v,minimax(depth-1,true,alpha,beta));board[r][c]=0;beta=Math.min(beta,v);if(alpha>=beta)break;}return v;}
+  }
+
+  function scoreBoard(){let s=0;for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(board[r][c]===2)s+=centerScore(r,c);else if(board[r][c]===1)s-=centerScore(r,c);return s;}
+  function centerScore(r,c){return 4-Math.abs(c-3)+2-Math.abs(r-2);}
+
+  function resetGame(){init();}
+  function resetScores(){scores={1:0,2:0};document.getElementById('score1').textContent=0;document.getElementById('score2').textContent=0;init();}
+
+  init();
+</script>
+</body>
+</html>

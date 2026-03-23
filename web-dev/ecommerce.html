@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA — Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#faf9f7;--surface:#fff;--dark:#111;--mid:#666;--light:#e8e5e0;
+    --accent:#c9a96e;--accent2:#8b5e3c;--red:#d94f3c;
+  }
+  body{background:var(--bg);color:var(--dark);font-family:'DM Sans',sans-serif;min-height:100vh}
+  /* NAV */
+  nav{background:var(--surface);border-bottom:1px solid var(--light);position:sticky;top:0;z-index:100;padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;letter-spacing:2px;color:var(--dark)}
+  .nav-links{display:flex;gap:28px;list-style:none}
+  .nav-links a{text-decoration:none;color:var(--mid);font-size:14px;font-weight:400;transition:color .2s}
+  .nav-links a:hover{color:var(--dark)}
+  .nav-right{display:flex;align-items:center;gap:16px}
+  .cart-btn{background:var(--dark);color:#fff;border:none;padding:10px 20px;border-radius:24px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .2s}
+  .cart-btn:hover{background:#333}
+  .cart-count{background:var(--accent);color:#fff;border-radius:50%;width:18px;height:18px;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700}
+  /* HERO */
+  .hero{background:var(--dark);color:#fff;padding:80px 40px;display:flex;align-items:center;justify-content:space-between;gap:40px;min-height:420px;position:relative;overflow:hidden}
+  .hero::before{content:'';position:absolute;right:-60px;top:-60px;width:400px;height:400px;border-radius:50%;background:rgba(201,169,110,0.12)}
+  .hero-text{max-width:520px;position:relative;z-index:1}
+  .hero-label{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:16px;font-weight:500}
+  .hero-title{font-family:'Playfair Display',serif;font-size:52px;font-weight:700;line-height:1.1;margin-bottom:20px}
+  .hero-sub{font-size:15px;color:#aaa;line-height:1.7;margin-bottom:32px;font-weight:300}
+  .hero-cta{background:var(--accent);color:#fff;border:none;padding:14px 32px;border-radius:30px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:background .2s}
+  .hero-cta:hover{background:var(--accent2)}
+  .hero-badge{display:flex;gap:32px;margin-top:40px}
+  .badge-item{text-align:center}
+  .badge-num{font-family:'Playfair Display',serif;font-size:28px;color:var(--accent)}
+  .badge-label{font-size:11px;color:#777;text-transform:uppercase;letter-spacing:1px}
+  /* FILTERS */
+  .shop-section{padding:48px 40px}
+  .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
+  .section-title{font-family:'Playfair Display',serif;font-size:28px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap}
+  .filter-btn{padding:8px 18px;border-radius:20px;border:1px solid var(--light);background:transparent;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .2s;color:var(--mid)}
+  .filter-btn.active,.filter-btn:hover{background:var(--dark);color:#fff;border-color:var(--dark)}
+  /* GRID */
+  .products{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:24px}
+  .product-card{background:var(--surface);border-radius:16px;overflow:hidden;border:1px solid var(--light);transition:transform .2s,box-shadow .2s;cursor:pointer}
+  .product-card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,0.1)}
+  .product-img{height:220px;display:flex;align-items:center;justify-content:center;font-size:64px;position:relative}
+  .badge-new,.badge-sale{position:absolute;top:12px;left:12px;font-size:10px;font-weight:700;letter-spacing:1px;padding:4px 8px;border-radius:6px;text-transform:uppercase}
+  .badge-new{background:#e8f5e9;color:#2e7d32}
+  .badge-sale{background:#fde8e8;color:var(--red)}
+  .wishlist-btn{position:absolute;top:12px;right:12px;background:#fff;border:1px solid var(--light);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;transition:all .2s}
+  .wishlist-btn:hover,.wishlist-btn.liked{background:var(--red);border-color:var(--red)}
+  .wishlist-btn.liked span{filter:grayscale(0)}
+  .product-info{padding:16px}
+  .product-cat{font-size:11px;color:var(--mid);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+  .product-name{font-family:'Playfair Display',serif;font-size:16px;margin-bottom:8px}
+  .product-bottom{display:flex;align-items:center;justify-content:space-between}
+  .price{font-size:18px;font-weight:500;color:var(--dark)}
+  .price-old{font-size:13px;color:var(--mid);text-decoration:line-through;margin-left:6px}
+  .add-btn{background:var(--dark);color:#fff;border:none;width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s;line-height:1}
+  .add-btn:hover{background:var(--accent)}
+  /* CART */
+  .cart-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:200}
+  .cart-overlay.open{display:block}
+  .cart-drawer{position:fixed;right:0;top:0;width:380px;height:100vh;background:#fff;z-index:201;padding:32px 28px;overflow-y:auto;transform:translateX(100%);transition:transform .3s}
+  .cart-drawer.open{transform:translateX(0)}
+  .cart-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+  .cart-title{font-family:'Playfair Display',serif;font-size:22px}
+  .close-cart{background:none;border:1px solid var(--light);border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:18px}
+  .cart-item{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--light)}
+  .cart-item-img{width:64px;height:64px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+  .cart-item-name{font-family:'Playfair Display',serif;font-size:14px;margin-bottom:4px}
+  .cart-item-price{font-size:13px;color:var(--mid)}
+  .cart-item-controls{display:flex;align-items:center;gap:10px;margin-top:8px}
+  .qty-btn{background:var(--bg);border:1px solid var(--light);width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+  .qty-num{font-size:14px;font-weight:500;min-width:20px;text-align:center}
+  .remove-item{background:none;border:none;color:var(--mid);font-size:12px;cursor:pointer;margin-left:auto;text-decoration:underline}
+  .cart-footer{margin-top:24px}
+  .cart-total{display:flex;justify-content:space-between;font-size:16px;font-weight:500;margin-bottom:20px;padding-top:16px;border-top:1px solid var(--light)}
+  .checkout-btn{width:100%;background:var(--dark);color:#fff;border:none;padding:16px;border-radius:30px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:background .2s}
+  .checkout-btn:hover{background:#333}
+  .empty-cart{text-align:center;padding:48px 0;color:var(--mid)}
+  .empty-cart .ec-icon{font-size:48px;margin-bottom:12px}
+  /* TOAST */
+  .toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);background:#111;color:#fff;padding:12px 24px;border-radius:30px;font-size:14px;transition:transform .3s;z-index:300;white-space:nowrap}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">NOVA</div>
+  <ul class="nav-links">
+    <li><a href="#">New In</a></li>
+    <li><a href="#">Women</a></li>
+    <li><a href="#">Men</a></li>
+    <li><a href="#">Sale</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="cart-btn" onclick="openCart()">
+      🛍 Cart <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-text">
+    <div class="hero-label">New Collection — 2025</div>
+    <h1 class="hero-title">Timeless Style,<br>Modern Soul.</h1>
+    <p class="hero-sub">Discover pieces crafted for those who appreciate the art of living well. Quality materials, thoughtful design.</p>
+    <button class="hero-cta">Shop the Collection</button>
+    <div class="hero-badge">
+      <div class="badge-item"><div class="badge-num">500+</div><div class="badge-label">Products</div></div>
+      <div class="badge-item"><div class="badge-num">12k+</div><div class="badge-label">Customers</div></div>
+      <div class="badge-item"><div class="badge-num">4.9★</div><div class="badge-label">Rating</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="shop-section">
+  <div class="section-header">
+    <h2 class="section-title">Our Collection</h2>
+    <div class="filters">
+      <button class="filter-btn active" onclick="filterProducts('all',this)">All</button>
+      <button class="filter-btn" onclick="filterProducts('clothing',this)">Clothing</button>
+      <button class="filter-btn" onclick="filterProducts('accessories',this)">Accessories</button>
+      <button class="filter-btn" onclick="filterProducts('footwear',this)">Footwear</button>
+      <button class="filter-btn" onclick="filterProducts('home',this)">Home</button>
+    </div>
+  </div>
+  <div class="products" id="productsGrid"></div>
+</div>
+
+<!-- Cart -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <span class="cart-title">Your Bag</span>
+    <button class="close-cart" onclick="closeCart()">✕</button>
+  </div>
+  <div id="cartItems"></div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-total"><span>Total</span><span id="cartTotal">₹0</span></div>
+    <button class="checkout-btn">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const products = [
+  {id:1,name:'Linen Shirt',cat:'clothing',price:3499,emoji:'👔',badge:'new',bg:'#f0f4ff'},
+  {id:2,name:'Canvas Tote',cat:'accessories',price:1299,emoji:'👜',badge:'',bg:'#fff8f0'},
+  {id:3,name:'Suede Loafers',cat:'footwear',price:5999,emoji:'👞',badge:'sale',oldPrice:7999,bg:'#f5f0ff'},
+  {id:4,name:'Knit Sweater',cat:'clothing',price:4299,emoji:'🧥',badge:'new',bg:'#f0fff4'},
+  {id:5,name:'Silk Scarf',cat:'accessories',price:1899,emoji:'🧣',badge:'',bg:'#fff0f5'},
+  {id:6,name:'Ceramic Mug',cat:'home',price:799,emoji:'☕',badge:'',bg:'#fffbf0'},
+  {id:7,name:'Leather Belt',cat:'accessories',price:2199,emoji:'👔',badge:'sale',oldPrice:2799,bg:'#f5ffe8'},
+  {id:8,name:'Running Shoes',cat:'footwear',price:6499,emoji:'👟',badge:'new',bg:'#f0f8ff'},
+  {id:9,name:'Linen Trousers',cat:'clothing',price:3799,emoji:'👖',badge:'',bg:'#f7f0ff'},
+  {id:10,name:'Throw Blanket',cat:'home',price:2499,emoji:'🛋',badge:'',bg:'#fff5f0'},
+  {id:11,name:'Snapback Cap',cat:'accessories',price:999,emoji:'🧢',badge:'new',bg:'#f0fffa'},
+  {id:12,name:'Ankle Boots',cat:'footwear',price:7299,emoji:'👢',badge:'',bg:'#fff0e8'},
+];
+
+let cart = {};
+let liked = new Set();
+
+function renderProducts(filter='all') {
+  const grid = document.getElementById('productsGrid');
+  const filtered = filter==='all' ? products : products.filter(p=>p.cat===filter);
+  grid.innerHTML = filtered.map(p=>`
+    <div class="product-card">
+      <div class="product-img" style="background:${p.bg}">
+        ${p.badge?`<span class="${p.badge==='new'?'badge-new':'badge-sale'}">${p.badge==='new'?'New':'Sale'}</span>`:''}
+        <span style="font-size:60px">${p.emoji}</span>
+        <button class="wishlist-btn ${liked.has(p.id)?'liked':''}" onclick="toggleLike(${p.id},this)">
+          <span style="${liked.has(p.id)?'':'filter:grayscale(1)'}">❤️</span>
+        </button>
+      </div>
+      <div class="product-info">
+        <div class="product-cat">${p.cat}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-bottom">
+          <div>
+            <span class="price">₹${p.price.toLocaleString()}</span>
+            ${p.oldPrice?`<span class="price-old">₹${p.oldPrice.toLocaleString()}</span>`:''}
+          </div>
+          <button class="add-btn" onclick="addToCart(${p.id})">+</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterProducts(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderProducts(cat);
+}
+
+function toggleLike(id, btn) {
+  if(liked.has(id)){liked.delete(id);btn.classList.remove('liked');btn.querySelector('span').style.filter='grayscale(1)';}
+  else{liked.add(id);btn.classList.add('liked');btn.querySelector('span').style.filter='';}
+}
+
+function addToCart(id) {
+  cart[id] = (cart[id]||0)+1;
+  updateCartCount();
+  const p = products.find(x=>x.id===id);
+  showToast(`${p.emoji} ${p.name} added to bag`);
+  if(document.getElementById('cartDrawer').classList.contains('open')) renderCart();
+}
+
+function updateCartCount() {
+  const total = Object.values(cart).reduce((a,b)=>a+b,0);
+  document.getElementById('cartCount').textContent = total;
+}
+
+function openCart() {
+  document.getElementById('cartOverlay').classList.add('open');
+  document.getElementById('cartDrawer').classList.add('open');
+  renderCart();
+}
+function closeCart() {
+  document.getElementById('cartOverlay').classList.remove('open');
+  document.getElementById('cartDrawer').classList.remove('open');
+}
+
+function renderCart() {
+  const el = document.getElementById('cartItems');
+  const footer = document.getElementById('cartFooter');
+  const ids = Object.keys(cart).filter(id=>cart[id]>0);
+  if(ids.length===0){
+    el.innerHTML=`<div class="empty-cart"><div class="ec-icon">🛍</div><p>Your bag is empty</p></div>`;
+    footer.style.display='none'; return;
+  }
+  footer.style.display='block';
+  let total=0;
+  el.innerHTML=ids.map(id=>{
+    const p=products.find(x=>x.id==id);
+    total+=p.price*cart[id];
+    return `<div class="cart-item">
+      <div class="cart-item-img">${p.emoji}</div>
+      <div style="flex:1">
+        <div class="cart-item-name">${p.name}</div>
+        <div class="cart-item-price">₹${p.price.toLocaleString()}</div>
+        <div class="cart-item-controls">
+          <button class="qty-btn" onclick="changeQty(${id},-1)">−</button>
+          <span class="qty-num">${cart[id]}</span>
+          <button class="qty-btn" onclick="changeQty(${id},1)">+</button>
+          <button class="remove-item" onclick="removeItem(${id})">Remove</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('cartTotal').textContent='₹'+total.toLocaleString();
+}
+
+function changeQty(id, delta) {
+  cart[id] = Math.max(0, (cart[id]||0)+delta);
+  if(cart[id]===0) delete cart[id];
+  updateCartCount(); renderCart();
+}
+function removeItem(id){ delete cart[id]; updateCartCount(); renderCart(); }
+
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+renderProducts();
+</script>
+</body>
+</html>
